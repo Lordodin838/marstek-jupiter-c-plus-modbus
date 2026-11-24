@@ -36,7 +36,7 @@ swap is needed.
 | `0x000B` | PV4 current | u16 | 0.1 | A | confirmed |
 | `0x000C` | PV4 power | u16 | 1 | W | confirmed |
 | `0x000D` | Grid power | **i16** | 1 | W | confirmed |
-| `0x000E` | Temperature (internal/ambient) | u16 | 0.1 | °C | plausible |
+| `0x000E` | Temperature (internal/ambient) | **i16** | 0.1 | °C | plausible — goes below zero, see below |
 | `0x000F` | Battery voltage | u16 | 0.1 | V | confirmed |
 | `0x0010` | Battery SoC | u16 | 1 | % | confirmed |
 | `0x0011` | **Fault code** | u16 | 1 | — | confirmed — [see below](#0x0011--fault-code) |
@@ -71,6 +71,12 @@ the first address that does not exist. Shown by the
 imports rather than exports. The sign convention follows the CT: positive means
 power flowing in the direction the clamp counts as import. Marstek's own table
 lists it as u16 as well — it is not.
+
+**`0x000E` is signed too.** In summer this is invisible, the value never drops
+below zero. On 24 November 2026 the raw value was `65506`: as i16 that is −30,
+times 0.1 = **−3.0 °C**; as u16 it would be 6550.6 °C. A value that follows frost
+points to ambient rather than internal temperature — still not confirmed on a
+second device, so the status stays "plausible".
 
 **`0x0020` × 16 ≈ `0x000F`.** That identity is what confirms both: 16 cells in
 series, maximum cell voltage times 16 tracks the pack voltage across the whole

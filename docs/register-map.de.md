@@ -36,7 +36,7 @@ Byte- noch Word-Swap nötig.
 | `0x000B` | PV4 Strom | u16 | 0,1 | A | bestätigt |
 | `0x000C` | PV4 Leistung | u16 | 1 | W | bestätigt |
 | `0x000D` | Netzleistung | **i16** | 1 | W | bestätigt |
-| `0x000E` | Temperatur (intern/Umgebung) | u16 | 0,1 | °C | plausibel |
+| `0x000E` | Temperatur (intern/Umgebung) | **i16** | 0,1 | °C | plausibel — geht unter null, siehe unten |
 | `0x000F` | Batteriespannung | u16 | 0,1 | V | bestätigt |
 | `0x0010` | Batterie SoC | u16 | 1 | % | bestätigt |
 | `0x0011` | **Fehlercode** | u16 | 1 | — | bestätigt — [siehe unten](#0x0011--fehlercode) |
@@ -71,6 +71,13 @@ die erste Adresse, die es nicht gibt. Belegt durch die
 Gerät bezieht statt einzuspeisen. Das Vorzeichen folgt dem CT: positiv heißt
 Leistung in der Richtung, die die Klemme als Bezug zählt. Auch Marsteks eigene
 Tabelle führt es als u16 — das stimmt nicht.
+
+**`0x000E` ist ebenfalls vorzeichenbehaftet.** Im Sommer fällt das nicht auf, der
+Wert geht nie unter null. Am 24. November 2026 lag der Rohwert bei `65506`: als
+i16 sind das −30, mal 0,1 = **−3,0 °C**; als u16 wären es 6550,6 °C. Ein Wert,
+der dem Frost folgt, spricht eher für Umgebungs- als für Innentemperatur — auf
+einem zweiten Gerät nachvollzogen ist das noch nicht, der Status bleibt deshalb
+„plausibel“.
 
 **`0x0020` × 16 ≈ `0x000F`.** Diese Identität bestätigt beide: 16 Zellen in Reihe,
 maximale Zellspannung mal 16 folgt der Packspannung über den ganzen Bereich.
