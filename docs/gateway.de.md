@@ -47,8 +47,19 @@ Teilergebnis — eine Verweigerung.
 ### 2. Eine Anfrage, die über einen gültigen Bereich hinausreicht, scheitert *komplett*
 
 Das ist die, die weh tut. 8 Register ab `0x1008` decken `0x1008`–`0x100F` ab. Da
-es `0x100B`–`0x100F` nicht gibt, **scheitert die ganze Anfrage** mit Exception 2 —
+es `0x100B`–`0x100F` nicht gibt, **scheitert die ganze Anfrage** mit Exception 3 —
 inklusive der drei völlig gültigen Register am Anfang.
+
+Welcher Code kommt, hängt an der Startadresse (gemessen am 11.12.2026):
+
+| Anfrage | Antwort |
+|---|---|
+| Startadresse gibt es nicht, z. B. `0x002B` oder 8 ab `0x0000` | Exception 2 |
+| Start gültig, Ende über den Bereich hinaus, z. B. 4 ab `0x1008`, 8 ab `0x0024` | **Exception 3** |
+| mehr als 8 Register | Exception 3 |
+
+Exception 3 heißt also nicht nur „zu viele Register“. Bis 11.12.2026 stand hier
+Exception 2 für den zweiten Fall – das war nicht gemessen, sondern angenommen.
 
 Praktische Folge für jeden, der einen Scanner schreibt: **ein starres 8er-Raster
 verliert an jeder Bereichsgrenze stillschweigend Register.** Der erste Scanlauf an

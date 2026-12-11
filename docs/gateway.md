@@ -47,8 +47,19 @@ Not a partial read — a refusal.
 
 This is the one that bites. Reading 8 registers starting at `0x1008` covers
 `0x1008`–`0x100F`. Since `0x100B`–`0x100F` do not exist, the **entire request
-fails** with exception 2 — including the three perfectly valid registers at the
+fails** with exception 3 — including the three perfectly valid registers at the
 front.
+
+Which code comes back depends on the start address (measured 11 Dec 2026):
+
+| Request | Answer |
+|---|---|
+| Start address does not exist, e.g. `0x002B` or 8 from `0x0000` | exception 2 |
+| Valid start, end runs past the range, e.g. 4 from `0x1008`, 8 from `0x0024` | **exception 3** |
+| more than 8 registers | exception 3 |
+
+So exception 3 does not only mean "too many registers". Until 11 Dec 2026 this
+page said exception 2 for the second case – that was assumed, not measured.
 
 The practical consequence for anyone writing a scanner: **a fixed 8-register grid
 silently loses registers at every range boundary.** The first scan run against this

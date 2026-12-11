@@ -4,7 +4,9 @@
 Kennt beide Betriebsarten (Modbus TCP und RTU over TCP) und bildet die drei
 Eigenheiten nach, auf die regscan.py ausgelegt ist:
   - hoechstens 8 Register je Anfrage, darueber Exception 3
-  - eine Anfrage, die auch nur teilweise ins Leere reicht, scheitert ganz
+  - eine Anfrage, die auch nur teilweise ins Leere reicht, scheitert ganz:
+    mit Exception 2, wenn schon die Startadresse fehlt, sonst mit
+    Exception 3 (am echten Geraet gemessen, 11.12.2026)
   - nur FC3
 
 Mit --corrupt N faellt jede N-te Antwort absichtlich kaputt aus: im RTU-Modus
@@ -108,7 +110,7 @@ class Device:
                 return SCHWEIGEN, None
             if self.dead == "jupiter" and touches_gap:
                 return SCHWEIGEN, None
-            return 2, None
+            return (3 if addr in VALID else 2), None
         return None, [value(a) for a in wanted]
 
     def should_corrupt(self):
