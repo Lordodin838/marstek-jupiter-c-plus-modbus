@@ -54,7 +54,7 @@ Byte- noch Word-Swap nötig.
 | `0x0021` | Zellspannung, Minimum | u16 | 0,001 | V | bestätigt |
 | `0x0022` | Display-Firmwarestand | u16 | 1 | — | bestätigt |
 | `0x0023` | — | u16 | ? | ? | **unbekannt** — [siehe unten](#0x0023--ungeklärt) |
-| `0x0024` | — | u16 | ? | ? | unbekannt, konstant 0 |
+| `0x0024` | — | u16 | ? | ? | unbekannt, konstant 0 — siehe Hinweis unten |
 | `0x0025` | Gerätetyp (`0` hier; vollständige Liste unten) | u16 | 1 | — | bestätigt |
 | `0x0026` | — | u16 | ? | ? | unbekannt, meist `1` — **antwortet erst nach ~3,6 s**, [siehe unten](#die-langsamen-register-0x00260x0029) |
 | `0x0027` | — | u16 | ? | ? | unbekannt, bisher immer `0` — langsam wie `0x0026` |
@@ -91,6 +91,12 @@ einstellbare Entladegrenze gebracht, erreichbar ist sie aber nur über App und
 Cloud-/MQTT-Pfad. Über das Update 138 → 142 kam in der Registerkarte nichts dazu —
 belegt durch einen byteweisen Vergleich zweier vollständiger Registerabzüge vor
 und nach dem Update.
+
+**`0x0024` ist nicht die Packzahl.** Die Firmware-Textstellen des EMS nennen eine
+Gesamt- und eine Online-Packzahl (`total_b`, `online_b`). Dieses Gerät meldet
+über seinen HTTP-/Cloud-Pfad einen Akkupack, ein Modbus-Register auf 0 kann also
+keines von beiden sein. Eine Zahl *zusätzlicher* Packs über den eingebauten
+hinaus würde passen; prüfbar ist das nur an einem Gerät mit Erweiterungspacks.
 
 ### Gerätetyp `0x0025`
 
@@ -340,15 +346,27 @@ Störungen erwischen will, fragt schneller als alle 60 s ab.
 
 ## `0x0023` — ungeklärt
 
-Beobachtetes Band 36–39, schmal und träge. Durch direkten Vergleich ausgeschlossen:
+Beobachtetes Band 35–39, schmal und träge. Durch direkten Vergleich ausgeschlossen:
 
 - **nicht Batteriestrom** — folgt Lade-/Entladewechseln nicht
 - **nicht Batteriespannung** — folgt `0x000F` nicht
 - **nicht SoC** — folgt `0x0010` nicht
+- **nicht eine zweite Temperatur** — siehe den Dreimonatsvergleich unten
 
-Über das Update 138 → 142 sprang der Wert von ~51 auf ~37 und blieb im neuen Band.
-Eine physikalische Messgröße sollte das nicht tun. Denkbar: ein Zähler, ein
-interner Zustandscode oder ein Kalibrierwert.
+Die Firmware-Textstellen des EMS nennen zwei Innentemperaturen (`temp_1`,
+`temp_2`), über Modbus kommt nur eine heraus — damit war dieses Register der
+naheliegende Kandidat für die zweite. Drei Monate Aufzeichnung schließen das aus.
+Von September bis Dezember fiel das Temperaturregister `0x000E` im Monatsmittel
+von 20,8 °C auf 0,9 °C und durchlief dabei −6 °C bis +53 °C; `0x0023` stand am
+19. September 2026 auf `35` und am 11. Dezember 2026 auf `36`. Keine Skalierung
+lässt eine Temperatur 20 K Jahresgang verschlafen.
+
+Eine frühere Fassung dieser Seite argumentierte stattdessen, der Wert sei über das
+Update 138 → 142 von ~51 auf ~37 gesprungen, und eine physikalische Messgröße
+täte das nicht. Das stützte sich auf eine einzelne Messung unter Firmware 138 und
+war fester behauptet als belegt. Tragfähig ist der Temperaturvergleich oben.
+
+Bleibt: ein Zähler, ein interner Zustandscode oder ein Kalibrierwert.
 
 Wer dieses Gerät hat: den Wert zusammen mit Packtemperatur und Zellzahl zu melden
 würde weiterhelfen.

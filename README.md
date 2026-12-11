@@ -185,9 +185,9 @@ scaling, and an explicit confidence level for each entry
 
 Two registers remain genuinely unidentified after several days of observation:
 
-- **`0x0023`** — narrow band, 36–39. Ruled out: battery current, battery voltage,
-  SoC. Jumped from ~51 to ~37 across a firmware update, which argues against a
-  physical measurement.
+- **`0x0023`** — narrow band, 35–39. Ruled out: battery current, battery voltage,
+  SoC, and a second internal temperature — between September and December it moved
+  by 1 while the temperature register swung 20 K.
 - **`0x0012`** — stands at 0 permanently. Plausibly a second alarm/warning code
   next to `0x0011`, unproven.
 

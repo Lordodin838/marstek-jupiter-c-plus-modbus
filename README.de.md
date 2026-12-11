@@ -191,9 +191,9 @@ Skalierung, und für jeden Eintrag eine ausdrückliche Sicherheitsangabe
 
 Zwei Register bleiben nach mehreren Tagen Beobachtung ungeklärt:
 
-- **`0x0023`** — schmales Band, 36–39. Ausgeschlossen: Batteriestrom,
-  Batteriespannung, SoC. Sprang über ein Firmware-Update hinweg von ~51 auf ~37,
-  was gegen eine physikalische Messgröße spricht.
+- **`0x0023`** — schmales Band, 35–39. Ausgeschlossen: Batteriestrom,
+  Batteriespannung, SoC und eine zweite Innentemperatur — von September bis
+  Dezember wanderte der Wert um 1, während das Temperaturregister 20 K Gang zeigte.
 - **`0x0012`** — steht dauerhaft auf 0. Plausibel ein zweiter Alarm-/Warncode
   neben `0x0011`, unbewiesen.
 

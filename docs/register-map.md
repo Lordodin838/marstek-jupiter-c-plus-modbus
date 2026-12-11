@@ -54,7 +54,7 @@ swap is needed.
 | `0x0021` | Cell voltage, minimum | u16 | 0.001 | V | confirmed |
 | `0x0022` | Screen firmware version | u16 | 1 | — | confirmed |
 | `0x0023` | — | u16 | ? | ? | **unknown** — [see below](#0x0023--unidentified) |
-| `0x0024` | — | u16 | ? | ? | unknown, constant 0 |
+| `0x0024` | — | u16 | ? | ? | unknown, constant 0 — see the note below |
 | `0x0025` | Device type (`0` here; full list [below](#device-type-0x0025)) | u16 | 1 | — | confirmed |
 | `0x0026` | — | u16 | ? | ? | unknown, usually `1` — **answers only after ~3.6 s**, [see below](#the-slow-registers-0x00260x0029) |
 | `0x0027` | — | u16 | ? | ? | unknown, always `0` so far — slow like `0x0026` |
@@ -89,6 +89,12 @@ range.
 settable discharge limit, but it is reachable only through the app and the
 cloud/MQTT path. Nothing appeared in the register map across a 138 → 142 update —
 confirmed by a byte-for-byte diff of a full register dump taken before and after.
+
+**`0x0024` is not the pack count.** The EMS firmware strings name a total and an
+online pack count (`total_b`, `online_b`). This device reports one battery pack
+over its HTTP/cloud path, so a Modbus register standing at 0 can be neither. A
+count of *additional* packs beyond the built-in one would fit; that is only
+testable on a unit with expansion packs.
 
 ### Device type `0x0025`
 
@@ -334,15 +340,28 @@ contradiction. Poll this faster than 60 s if you want to catch short faults.
 
 ## `0x0023` — unidentified
 
-Observed band 36–39, narrow and slow-moving. Ruled out by direct comparison:
+Observed band 35–39, narrow and slow-moving. Ruled out by direct comparison:
 
 - **not battery current** — does not track charge/discharge transitions
 - **not battery voltage** — does not track `0x000F`
 - **not SoC** — does not track `0x0010`
+- **not a second temperature** — see the three-month comparison below
 
-It jumped from ~51 to ~37 across the 138 → 142 firmware update and settled into
-its new band. A physical measurement should not do that. Possibly a counter, an
-internal state code, or a calibration value.
+The EMS firmware strings name two internal temperatures (`temp_1`, `temp_2`)
+while Modbus exposes only one, which made this register the obvious candidate for
+the second. Three months of logging rule that out. From September to December the
+temperature register `0x000E` fell from a monthly mean of 20.8 °C to 0.9 °C and
+covered −6 °C to +53 °C over that span; `0x0023` read `35` on 19 September 2026
+and `36` on 11 December 2026. No scaling makes a temperature sit still through a
+20 K seasonal swing.
+
+An earlier version of this page argued instead that the value jumped from ~51 to
+~37 across the 138 → 142 firmware update, and that a physical measurement should
+not do that. That rested on a single reading taken on firmware 138 and was stated
+more firmly than the evidence allowed. The temperature comparison above is the
+one that holds.
+
+What remains: a counter, an internal state code, or a calibration value.
 
 If you have this device: reporting the value alongside your pack temperature and
 cell count would help.
